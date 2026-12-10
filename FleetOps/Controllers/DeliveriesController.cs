@@ -198,9 +198,6 @@ public class DeliveriesController : Controller
         if (!await _context.Customers.AnyAsync(c => c.CustomerId == customerId))
             ModelState.AddModelError(nameof(Delivery.CustomerId), "Please select a valid customer.");
 
-        if (postedItems.Count == 0)
-            ModelState.AddModelError("Items", "Add at least one item.");
-
         if (!ModelState.IsValid)
         {
             // Put what the user typed back on the page, so nothing is lost on a validation error.

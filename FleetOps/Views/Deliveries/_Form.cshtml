@@ -1,4 +1,4 @@
-﻿@model Delivery
+@model Delivery
 @{
     var customers = (IEnumerable<SelectListItem>)ViewData["Customers"]!;
     var rows = Model.Items.ToList();
@@ -49,7 +49,7 @@
 </div>
 
 <div class="section-title">
-    <div><h2>Items</h2><p>Leave a row's name empty to skip it. At least one item is required.</p></div>
+    <div><h2>Items</h2><p>Leave a row's name empty to skip it. Items are optional.</p></div>
 </div>
 
 <div class="table-scroll">
