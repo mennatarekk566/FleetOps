@@ -6,12 +6,117 @@ FleetOps is a proposed web-based fleet and delivery management platform designed
 
 The project aims to simplify fleet operations, improve delivery coordination, and support better vehicle allocation decisions through a transparent, rule-based recommendation engine.
 
-> **Project Status:** Early Development — Initial frontend work has been completed, and the database design (ERD) is being finalized. Backend implementation and system integration are the next major development activities.
+> **Project Status:** Working application. The staff pages, the driver and customer portals, the JSON APIs and the vehicle recommendation are implemented, build with no warnings, and were run end to end against a database (login per account type, create/edit/assign/status flows, APIs). See [Running the project](#running-the-project).
+
+---
+
+## Running the project
+
+### Prerequisites
+
+- **.NET SDK 10.0** (the project targets `net10.0`)
+- **SQL Server** (LocalDB, Express or Developer edition) or any reachable SQL Server instance
+- `dotnet-ef` tool, once: `dotnet tool install --global dotnet-ef`
+
+### 1. Set the connection string
+
+`FleetOps/appsettings.json` → `ConnectionStrings:DefaultConnection`. The default uses LocalDB:
+
+```
+Server=(localdb)\MSSQLLocalDB;Database=FleetOpsDB;Trusted_Connection=True;MultipleActiveResultSets=True;TrustServerCertificate=True
+```
+
+Point it at your own instance if you do not use LocalDB.
+
+### 2. Create the database
+
+In **Development** the application applies every migration at start-up, so the first run creates the database and its tables. To do it by hand instead:
+
+```
+dotnet ef database update --project FleetOps
+```
+
+The migrations live in `FleetOps/Migrations`. To add a new one after a model change:
+
+```
+dotnet ef migrations add <Name> --project FleetOps
+```
+
+### 3. Run
+
+```
+dotnet run --project FleetOps
+```
+
+Pass `--project`: the solution file is `FleetOps.slnx`, so `dotnet run` from the repository root fails. The launch profiles in `FleetOps/Properties/launchSettings.json` use **http://localhost:5080** and **https://localhost:7162**.
+
+### 4. Sign in
+
+In Development the app seeds the roles and three demo accounts (`FleetOps/Security/IdentitySeeder.cs`):
+
+| Account | Email | Password |
+| --- | --- | --- |
+| Fleet admin (staff) | `admin@fleetops.local` | `Admin123!` |
+| Driver | `driver@fleetops.local` | `Driver123!` |
+| Customer | `customer@fleetops.local` | `Customer123!` |
+
+The admin email and password can be overridden with the `AdminAccount` settings in `appsettings.Development.json`. **Change all of these before using the application anywhere real.**
+
+### What is implemented
+
+**Staff (Admin, Fleet Manager, Dispatcher)**
+
+- Dashboard: KPIs, expiring vehicle documents, recent deliveries and the recommended vehicles for the next pending delivery
+- Vehicles and their documents (create, edit, delete, expiry warnings, documents index with filters)
+- Drivers, driver shifts, customers (create, details, edit, delete)
+- Deliveries: index with search and status filter, create, details, edit (pending only), assign a vehicle and driver, remove an assignment, change status with history, cancel with a reason
+- Routes: one route per delivery, stops added and removed in order
+- Maintenance and service providers, fuel records, expenses, vehicle issues
+- Employees (admin): create accounts, activate or deactivate them
+- Architecture page (`/Architecture`): the module map of the system
+
+**Driver portal** (`/driver`): own deliveries, start, deliver or fail a delivery, own shifts, report a vehicle issue.
+
+**Customer portal** (`/customer`): own deliveries and their status, tracking, request a new delivery.
+
+**JSON APIs** under `/api` (Swagger UI at `/swagger` in Development): vehicles, drivers, shifts, maintenance, fuel records, complaints, assignments, routes, vehicle documents, and the customer and driver portal endpoints. `GET /api/assignments`, `/api/routes` and `/api/vehicle-documents` are documented with their full CRUD surface.
+
+### How the vehicle recommendation works
+
+For the next pending delivery, `Services/Deliveries/DeliveryService` first removes every vehicle and driver that is not allowed: wrong status, not enough capacity, expired required documents, another delivery in the same time window, driver without a shift covering the window or with an expired licence. `Services/Recommendation` then ranks the remaining vehicles, and the dashboard shows the score with the reasons behind it:
+
+| Criterion | What it measures | Weight |
+| --- | --- | --- |
+| Capacity fit | how close the vehicle capacity is to what the delivery needs | 0.45 |
+| Utilization | assignments in the last 30 days (less used ranks higher) | 0.25 |
+| Maintenance | scheduled or in-progress maintenance jobs; an overdue job scores zero | 0.15 |
+| Fuel cost | cost per km from the last 90 days of fuel records | 0.15 |
+
+The weights and windows are **proposed values** in `Services/Recommendation/RecommendationSettings.cs`; the team has not fixed them yet. Change them there and nowhere else. The recommendation is advice only: the dispatcher still assigns the vehicle and driver.
+
+### Project structure
+
+```
+FleetOps/
+  Controllers/          MVC controllers + Controllers/Api (JSON APIs)
+  Data/                 ApplicationDbContext
+  Migrations/           EF Core migrations (SQL Server)
+  Models/               entities and enums (Id, not ID; DateOnly for dates)
+  Services/
+    Deliveries/         delivery workflow + availability rules
+    Fleet/              vehicles, documents, drivers, shifts, maintenance, fuel, expenses
+    Portal/             customer and driver portal queries
+    Recommendation/     ranking of eligible vehicles
+  ViewModels/           screen models that are not entities
+  Views/                Razor views (shared fleet layout and CSS in wwwroot/css/fleet.css)
+  Security/             roles, role policies, identity seeder, dev auth handler
+```
 
 ---
 
 ## Table of Contents
 
+- [Running the project](#running-the-project)
 - [Project Overview](#project-overview)
 - [Problem Statement](#problem-statement)
 - [Project Objectives](#project-objectives)

@@ -1,4 +1,4 @@
-﻿@model FleetOps.Models.FuelRecord
+@model FleetOps.Models.FuelRecord
 
 <div class="form-grid">
     <div class="form-field">
@@ -15,6 +15,13 @@
             <option value="">Select driver</option>
         </select>
         <span asp-validation-for="DriverID" class="field-error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="DeliveryID">Delivery</label>
+        <select asp-for="DeliveryID" asp-items="ViewBag.Deliveries" class="form-control">
+            <option value="0">Not linked to a delivery</option>
+        </select>
     </div>
 
     <div class="form-field">

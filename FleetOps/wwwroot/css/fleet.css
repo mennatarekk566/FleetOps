@@ -40,3 +40,10 @@
   .form-grid{grid-template-columns:1fr}
   .filters .field input{width:100%}
 }
+
+/* ---------- Start page ---------- */
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.landing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.landing-grid h3{font-size:16px;font-weight:800;margin:0 0 8px}
+.landing-grid p{margin:0;color:var(--ink-2);font-size:14px;line-height:1.5}
+@media (max-width:900px){.landing-grid{grid-template-columns:1fr}}

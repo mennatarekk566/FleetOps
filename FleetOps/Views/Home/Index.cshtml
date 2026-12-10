@@ -1,8 +1,33 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "FleetOps";
 }
+<partial name="_FleetPageStart" />
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <div>
+        <h2>Run the fleet <span>from one place.</span></h2>
+        <p>
+            FleetOps keeps vehicles, drivers, deliveries, routes and documents in one system: who is driving what,
+            which vehicle can take the next delivery, and which paper is about to expire.
+        </p>
+        <div class="hero-actions">
+            <a class="btn yellow" asp-controller="Account" asp-action="Login">Sign in</a>
+            <a class="btn" asp-controller="Account" asp-action="Register">Create a customer account</a>
+        </div>
+    </div>
+</section>
+
+<section class="landing-grid">
+    <article class="card">
+        <h3>Deliveries and routes</h3>
+        <p>Create a delivery, see which vehicle and driver are free, assign them, and follow the status from pending to delivered.</p>
+    </article>
+    <article class="card">
+        <h3>Vehicles and documents</h3>
+        <p>Capacity, mileage, maintenance and every registration or insurance paper, with a warning before a document expires.</p>
+    </article>
+    <article class="card">
+        <h3>Drivers and shifts</h3>
+        <p>Licences, employment status and shifts, so only a driver whose shift covers the delivery can be assigned to it.</p>
+    </article>
+</section>

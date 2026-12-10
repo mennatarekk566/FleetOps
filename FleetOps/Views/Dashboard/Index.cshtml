@@ -245,9 +245,10 @@
                         <div>
                             <b>@r.Vehicle.PlateNumber · @r.Vehicle.Make @r.Vehicle.Model</b>
                             <small>Capacity @r.Vehicle.Capacity.ToString("0.##") kg · @r.Vehicle.Status.GetDisplayName()</small>
-                            @if (r.Reasons.Any())
+                            @* Every criterion is shown, so the dispatcher can see why one vehicle ranks above another. *@
+                            @foreach (var reason in r.Reasons)
                             {
-                                <small class="@(i == 0 ? "good" : "")">@r.Reasons[0]</small>
+                                <small class="@(i == 0 ? "good" : "")">@reason</small>
                             }
                         </div>
                         <strong class="@(i > 0 ? "score" : "")">@Math.Round(r.Score)<small>match</small></strong>

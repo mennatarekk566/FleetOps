@@ -26,6 +26,10 @@ public interface IDeliveryService
     /// Cancels the delivery (reason required) and closes its active assignment. Returns null on success.
     Task<string?> CancelAsync(int deliveryId, string userId, string reason);
 
+    /// Removes the active vehicle/driver assignment and puts the delivery back to Pending.
+    /// Returns null on success, otherwise the error text.
+    Task<string?> UnassignAsync(int deliveryId, string userId, string? reason);
+
     /// Statuses the delivery may move to from its current status (for the status dropdown).
     List<DeliveryStatus> GetAllowedNextStatuses(DeliveryStatus current);
 }

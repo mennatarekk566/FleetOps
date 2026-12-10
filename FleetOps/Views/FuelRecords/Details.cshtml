@@ -1,4 +1,4 @@
-﻿@model FleetOps.Models.FuelRecord
+@model FleetOps.Models.FuelRecord
 
 @{
     ViewData["Title"] = "Fuel record details";
@@ -27,6 +27,17 @@
         <div class="form-field">
             <label>Driver</label>
             <p>@(Model.Driver?.FullName ?? "-")</p>
+        </div>
+        <div class="form-field">
+            <label>Delivery</label>
+            @if (Model.DeliveryID > 0)
+            {
+                <p><a asp-controller="Deliveries" asp-action="Details" asp-route-id="@Model.DeliveryID">#@Model.DeliveryID</a></p>
+            }
+            else
+            {
+                <p>-</p>
+            }
         </div>
         <div class="form-field">
             <label>Fuel station</label>

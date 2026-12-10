@@ -20,6 +20,14 @@ public class VehicleDocumentService : IVehicleDocumentService
             .FirstOrDefaultAsync(d => d.DocumentId == id);
     }
 
+    public async Task<List<VehicleDocument>> GetAllAsync()
+    {
+        return await _db.VehicleDocuments
+            .Include(d => d.Vehicle)
+            .OrderBy(d => d.ExpiryDate)
+            .ToListAsync();
+    }
+
     public async Task CreateAsync(VehicleDocument document)
     {
         _db.VehicleDocuments.Add(document);

@@ -17,6 +17,20 @@ public class VehicleDocumentsController : Controller
         _vehicles = vehicles;
     }
 
+    // GET /VehicleDocuments
+    public async Task<IActionResult> Index(string? filter)
+    {
+        var documents = await _documents.GetAllAsync();
+
+        if (string.Equals(filter, "expired", StringComparison.OrdinalIgnoreCase))
+            documents = documents.Where(d => d.IsExpired).ToList();
+        else if (string.Equals(filter, "expiring", StringComparison.OrdinalIgnoreCase))
+            documents = documents.Where(d => d.IsExpiringSoon).ToList();
+
+        ViewData["Filter"] = filter;
+        return View(documents);
+    }
+
     // GET /VehicleDocuments/Create?vehicleId=5
     public async Task<IActionResult> Create(int vehicleId)
     {

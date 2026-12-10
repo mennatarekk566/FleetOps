@@ -217,6 +217,13 @@ public class DeliveryService : IDeliveryService
         return ChangeStatusAsync(deliveryId, DeliveryStatus.Cancelled, userId, reason);
     }
 
+    public Task<string?> UnassignAsync(int deliveryId, string userId, string? reason)
+    {
+        // Pending is the un-assigned state: ChangeStatusAsync closes the active assignment there.
+        var notes = string.IsNullOrWhiteSpace(reason) ? "Vehicle and driver unassigned." : reason.Trim();
+        return ChangeStatusAsync(deliveryId, DeliveryStatus.Pending, userId, notes);
+    }
+
     public List<DeliveryStatus> GetAllowedNextStatuses(DeliveryStatus current)
     {
         // Assigned is hidden: it is only reached through the Assign page.

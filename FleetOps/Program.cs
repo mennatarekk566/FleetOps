@@ -97,6 +97,12 @@ using (var scope = app.Services.CreateScope())
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
     var db = services.GetRequiredService<ApplicationDbContext>();
 
+    if (app.Environment.IsDevelopment())
+    {
+        // F5 on a fresh machine: create the database and apply every migration.
+        await db.Database.MigrateAsync();
+    }
+
     await IdentitySeeder.SeedRolesAsync(roleManager, app.Logger);
 
     await IdentitySeeder.SeedAdminAsync(
@@ -159,7 +165,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Dashboard}/{action=Index}/{id?}")
+    pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 app.Run();

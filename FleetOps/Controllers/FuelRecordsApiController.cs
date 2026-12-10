@@ -37,7 +37,8 @@ public class FuelRecordsApiController : ControllerBase
         if (!string.IsNullOrWhiteSpace(search))
         {
             var text = search.Trim();
-            query = query.Where(f => f.FuelStation.Contains(text) || f.Vehicle.PlateNumber.Contains(text));
+            query = query.Where(f => f.FuelStation.Contains(text)
+                                  || (f.Vehicle != null && f.Vehicle.PlateNumber.Contains(text)));
         }
 
         return await query
@@ -46,7 +47,7 @@ public class FuelRecordsApiController : ControllerBase
             {
                 FuelRecordId = f.FuelRecordID,
                 VehicleId = f.VehicleID,
-                VehiclePlate = f.Vehicle.PlateNumber,
+                VehiclePlate = f.Vehicle != null ? f.Vehicle.PlateNumber : string.Empty,
                 DriverId = f.DriverID,
                 DriverName = f.Driver != null ? f.Driver.FullName : null,
                 DeliveryId = f.DeliveryID,
@@ -71,7 +72,7 @@ public class FuelRecordsApiController : ControllerBase
             {
                 FuelRecordId = f.FuelRecordID,
                 VehicleId = f.VehicleID,
-                VehiclePlate = f.Vehicle.PlateNumber,
+                VehiclePlate = f.Vehicle != null ? f.Vehicle.PlateNumber : string.Empty,
                 DriverId = f.DriverID,
                 DriverName = f.Driver != null ? f.Driver.FullName : null,
                 DeliveryId = f.DeliveryID,
@@ -97,7 +98,7 @@ public class FuelRecordsApiController : ControllerBase
         if (to != null) query = query.Where(f => f.FuelDate < to.Value.Date.AddDays(1));
 
         return await query
-            .GroupBy(f => new { f.VehicleID, f.Vehicle.PlateNumber })
+            .GroupBy(f => new { f.VehicleID, PlateNumber = f.Vehicle != null ? f.Vehicle.PlateNumber : string.Empty })
             .Select(g => new FuelSummaryResponse
             {
                 VehicleId = g.Key.VehicleID,

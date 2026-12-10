@@ -1,0 +1,80 @@
+@using FleetOps.Helpers
+@model IEnumerable<VehicleDocument>
+@{
+    ViewData["Title"] = "Vehicle documents";
+    ViewData["Section"] = "Vehicles";
+    var filter = ViewData["Filter"] as string;
+    var documents = Model.ToList();
+}
+<partial name="_FleetPageStart" />
+
+<section class="page-head">
+    <div>
+        <h1>Vehicle documents</h1>
+        <p>Registration, insurance and the other papers of every vehicle. A document that is expired or expires within @FleetRules.ExpiryWarningDays days is flagged.</p>
+    </div>
+</section>
+
+<article class="card">
+    <form method="get" class="filters">
+        <label class="field">
+            <select name="filter">
+                <option value="" selected="@(string.IsNullOrEmpty(filter))">All documents</option>
+                <option value="expiring" selected="@(filter == "expiring")">Expiring soon</option>
+                <option value="expired" selected="@(filter == "expired")">Expired</option>
+            </select>
+        </label>
+        <button class="btn sm primary" type="submit">Filter</button>
+        <a class="btn sm" asp-action="Index">Reset</a>
+    </form>
+
+    @if (documents.Count == 0)
+    {
+        <div class="empty-state">No documents match this filter. Add a document from the vehicle's page.</div>
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Vehicle</th><th>Type</th><th>Number</th><th>Issued</th><th>Expires</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                @foreach (var d in documents)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Vehicles" asp-action="Details" asp-route-id="@d.VehicleId">@d.Vehicle?.PlateNumber</a>
+                            <small>@d.Vehicle?.Make @d.Vehicle?.Model</small>
+                        </td>
+                        <td>@d.DocumentType.GetDisplayName()</td>
+                        <td>@d.DocumentNumber</td>
+                        <td>@d.IssueDate.ToString("dd MMM yyyy")</td>
+                        <td>@d.ExpiryDate.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (d.IsExpired)
+                            {
+                                <span class="chip expired">Expired</span>
+                            }
+                            else if (d.IsExpiringSoon)
+                            {
+                                <span class="status pending">Expiring soon</span>
+                            }
+                            else
+                            {
+                                <span class="status done">Valid</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn sm" asp-action="Edit" asp-route-id="@d.DocumentId">Edit</a>
+                                <a class="btn sm" asp-controller="Vehicles" asp-action="Details" asp-route-id="@d.VehicleId">Vehicle</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</article>

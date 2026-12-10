@@ -167,6 +167,13 @@ public class FuelRecordsController : Controller
             ModelState.Remove(nameof(FuelRecord.DriverID));
             ModelState.AddModelError(nameof(FuelRecord.DriverID), "Please select a driver.");
         }
+
+        // The delivery is optional: a refuel is not always tied to one delivery.
+        if (record.DeliveryID > 0 && !await _context.Deliveries.AnyAsync(d => d.DeliveryId == record.DeliveryID))
+        {
+            ModelState.Remove(nameof(FuelRecord.DeliveryID));
+            ModelState.AddModelError(nameof(FuelRecord.DeliveryID), "Please select a delivery.");
+        }
     }
 
     private async Task LoadDropdowns(FuelRecord? record = null)
@@ -178,5 +185,14 @@ public class FuelRecordsController : Controller
         ViewBag.Drivers = new SelectList(
             await _context.Drivers.ToListAsync(),
             "DriverId", "FullName", record?.DriverID);
+
+        var deliveries = await _context.Deliveries
+            .OrderByDescending(d => d.ScheduledDate)
+            .Select(d => new { d.DeliveryId, d.ScheduledDate })
+            .ToListAsync();
+
+        ViewBag.Deliveries = deliveries
+            .Select(d => new SelectListItem($"#{d.DeliveryId} - {d.ScheduledDate:dd MMM yyyy}", d.DeliveryId.ToString()))
+            .ToList();
     }
 }
